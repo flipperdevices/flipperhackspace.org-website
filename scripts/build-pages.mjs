@@ -1,6 +1,6 @@
 import { build } from 'astro';
 import sitemap from '@astrojs/sitemap';
-import { writeFile, readdir, readFile } from 'node:fs/promises';
+import { writeFile, readdir, readFile, rm } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 const domain = await readFile('CNAME', 'utf8').then(text => text.trim()).catch(error => {
@@ -11,6 +11,10 @@ const fallback = domain ? 'https://' + domain : 'https://flipperdevices.github.i
 const url = new URL(process.env.PAGES_URL || fallback);
 url.pathname = url.pathname.replace(/\/?$/, '/');
 
+// Pages serves docs/ straight from main, so the built HTML is committed.
+// Start clean so files from an earlier build never linger.
+await rm(new URL('../docs/', import.meta.url), { recursive: true, force: true });
+
 // Only the two public entry points are part of this build. GitHub Pages
 // cannot enforce the Netlify Basic Auth rule that protects /hq/.
 await build({
@@ -18,13 +22,16 @@ await build({
   site: url.origin,
   base: url.pathname,
   srcDir: './github-pages',
-  outDir: './dist-pages',
+  outDir: './docs',
+  // Readable output: people can open and diff the HTML, CSS and JS in docs/.
+  compressHTML: false,
+  vite: { build: { minify: false, cssMinify: false } },
   output: 'static',
   build: { format: 'directory' },
   integrations: [sitemap({ filter: page => page === url.href })],
 });
 
-const dir = new URL('../dist-pages/', import.meta.url);
+const dir = new URL('../docs/', import.meta.url);
 const asset = name => new URL(name, dir);
 await writeFile(asset('robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${url}sitemap-index.xml\n`);
 await writeFile(asset('.nojekyll'), '');

@@ -6,10 +6,17 @@ is a separate site.
 
 ## GitHub Pages
 
-In **Settings → Pages**, select **GitHub Actions** as the publishing source.
-Keep the custom domain set to `flipperhackspace.org`. Push to `main` or run
-**Publish GitHub Pages** from Actions. The workflow uses the Pages URL to
-build asset paths and canonical links, then uploads only `dist-pages/`.
+The site GitHub Pages serves is the plain HTML in `docs/`, committed to `main`.
+On every push to `main`, the **Publish GitHub Pages** workflow uploads `docs/`
+exactly as committed; nothing is built on GitHub. In **Settings → Pages** keep
+the source on **GitHub Actions** and the custom domain on
+`flipperhackspace.org`, and tick **Enforce HTTPS**. (Deploying from the branch,
+folder `/docs`, would serve the same files without the workflow.)
+
+After changing anything in `src/` or `public/`, run `npm run build:pages` and
+commit the updated `docs/` in the same commit. The build empties `docs/` first,
+writes readable (unminified) HTML, CSS and JS, and fails if a private page or
+a missing asset would be published.
 
 The public build starts from the two wrappers in `github-pages/pages/`. They
 render the original Astro pages. The full site at `src/pages/hq/` stays in
@@ -24,7 +31,7 @@ npm ci
 npm run check
 npm run build:pages
 # Local preview for the custom domain build
-python3 -m http.server 8080 --directory dist-pages
+python3 -m http.server 8080 --directory docs
 ```
 
 The original Netlify build is still available with `npm run build`. Use
@@ -120,11 +127,9 @@ link to `https://join.flipperhackspace.org/`. The unlisted full page is still at
 Visit it directly. The video placeholder has no admin gestures or links.
 
 The browser can start loading the silent loop before JavaScript runs.
-It selects `public/hackspace-mobile.mp4` (720p) up to 768 CSS pixels wide
-and `public/hackspace.mp4` (1080p) otherwise. Both are fast-start H.264
-encodes of `HackspaceLab_001.mov` with colour removed before the page
-applies its orange tint. Update both videos and the first-frame poster
-`public/hackspace.webp` together. Reduced motion keeps the poster visible.
+Every screen gets `public/hackspace-web-optimised.mp4`, a 720p fast-start
+H.264 file. Update it and the first-frame poster `public/hackspace.webp`
+together. Reduced motion keeps the poster visible.
 The animated traces are drawn by `src/scripts/landing.ts`.
 
 The earlier placeholder is preserved at commit `3b9970f`. To restore its
@@ -163,7 +168,7 @@ come out of the production build altogether rather than be hidden inside it.
 
 1. Move `src/pages/hq/index.astro` to `src/pages/index.astro`, replacing the
    placeholder. Adjust the relative imports and drop `noindex` from its `<Base>`.
-   Retire both homepage MP4 files, `public/hackspace.webp` and `src/scripts/landing.ts` when no longer needed.
+   Retire the homepage MP4 file, `public/hackspace.webp` and `src/scripts/landing.ts` when no longer needed.
 2. Delete `src/components/Soon.astro`, the `placeholder` block and `links.admin`
    in `src/data/site.ts`, the `.soon` and `.nav__tag` rules in `global.css`, the
    `minimal` props on `Nav` and `Footer`, and the `soon` mode in

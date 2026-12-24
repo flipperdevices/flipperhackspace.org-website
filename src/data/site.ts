@@ -91,6 +91,12 @@ export const meta = {
  */
 export const placeholder = {
   cta: 'Join hackspace',
+  /** The slim legal footer on the placeholder. */
+  footer: {
+    company: 'Flipper Technologies LTD.',
+    year: '2026',
+    email: 'hello@hackspace.flipper.net',
+  },
   title: 'Flipper Hackspace — Greenwich, opening soon',
   description:
     'A hardware hackspace in Greenwich, run by the people who make Flipper Zero. Opening soon. Membership is by application.',

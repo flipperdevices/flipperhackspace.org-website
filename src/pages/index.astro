@@ -6,8 +6,7 @@ import Base from '../layouts/Base.astro';
 <Base title={placeholder.title} description={placeholder.description}>
   <main class="landing">
     <video aria-hidden="true" autoplay muted playsinline loop preload="auto" poster={import.meta.env.BASE_URL + 'hackspace.webp'}>
-      <source src={import.meta.env.BASE_URL + 'hackspace-mobile.mp4'} type="video/mp4" media="(max-width: 768px) and (prefers-reduced-motion: no-preference)" />
-      <source src={import.meta.env.BASE_URL + 'hackspace.mp4'} type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
+      <source src={import.meta.env.BASE_URL + 'hackspace-web-optimised.mp4'} type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
     </video>
     <canvas aria-hidden="true"></canvas>
     <h1 aria-label={site.name}><Wordmark /></h1>
@@ -17,6 +16,13 @@ import Base from '../layouts/Base.astro';
         <path d="M0 7h14V5h-2V3h-2V0h5v3h3v3h3v6h-3v3h-3v3h-5v-3h2v-2h2v-2H0z" />
       </svg>
     </a>
+    <footer class="legal">
+      <span>{placeholder.footer.company} © {placeholder.footer.year}</span>
+      <span>Registration number {site.companyNumber}</span>
+      <a href={`tel:${site.phoneHref}`}>{site.phone}</a>
+      <a href={`mailto:${placeholder.footer.email}`}>{placeholder.footer.email}</a>
+      <span>{site.address.line1}, {site.address.line2}, {site.address.country}</span>
+    </footer>
   </main>
 </Base>
 
@@ -49,6 +55,10 @@ import Base from '../layouts/Base.astro';
     filter: grayscale(1) contrast(1.16);
     mix-blend-mode: multiply;
   }
+
+  /* iOS Low Power Mode blocks autoplay and shows its own play button; keep the poster clean instead. */
+  video::-webkit-media-controls,
+  video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
 
   .landing::before, .landing::after { content: ''; }
   .landing::before {
@@ -83,6 +93,8 @@ import Base from '../layouts/Base.astro';
     gap: 1.45em;
     padding: 0 1.8em;
     height: clamp(3.25rem, 7.2vh, 4.25rem);
+    /* left: 50% alone caps the width at half the screen and squeezes the arrow out on phones. */
+    width: max-content;
     max-width: 92%;
     background: var(--orange);
     color: var(--on-bright);
@@ -93,8 +105,28 @@ import Base from '../layouts/Base.astro';
     letter-spacing: .025em;
     clip-path: polygon(0 10px, 10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
   }
+  .enter svg { flex-shrink: 0; }
   .enter:hover, .enter:focus-visible { background: white; }
   .enter:active { background: #ffac50; }
+  .legal {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .2rem 1.1rem;
+    padding: .5rem 1rem calc(.5rem + env(safe-area-inset-bottom));
+    font: 400 .6rem/1.4 var(--mono);
+    letter-spacing: .04em;
+    color: #ffffffa6;
+    text-align: center;
+  }
+  .legal a { color: inherit; text-decoration: none; }
+  @media (max-width: 480px) {
+    .legal { gap: .1rem .7rem; padding-inline: .6rem; font-size: .52rem; letter-spacing: 0; }
+  }
+  .legal a:hover, .legal a:focus-visible { color: white; text-decoration: underline; }
   @media (prefers-reduced-motion: no-preference) {
     .enter, .enter svg { transition: background-color .18s, transform .18s; }
     .enter:hover svg, .enter:focus-visible svg { transform: translateX(4px); }
